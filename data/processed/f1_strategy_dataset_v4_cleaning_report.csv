@@ -1,0 +1,6 @@
+"step","rows_removed","rows_remaining"
+"raw_input",0,101371
+"remove_non_grand_prix_or_testing",5062,96309
+"remove_invalid_or_missing_compound",66,96243
+"remove_invalid_numeric_or_range",0,96243
+"remove_extreme_lap_time_over_300s",16,96227

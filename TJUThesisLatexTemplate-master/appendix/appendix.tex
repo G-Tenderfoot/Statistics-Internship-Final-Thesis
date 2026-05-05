@@ -1,0 +1,377 @@
+% !Mode:: "TeX:UTF-8"
+
+\clearpage
+\markboth{附\qquad 录}{附\qquad 录}
+\addcontentsline{toc}{chapter}{附\hspace{1em}录}
+\chapter*{附\qquad 录}
+
+\setcounter{section}{0}
+\setcounter{subsection}{0}
+\setcounter{table}{0}
+\setcounter{figure}{0}
+\renewcommand{\thesection}{附录\Alph{section}}
+\renewcommand{\thesubsection}{\Alph{section}.\arabic{subsection}}
+\renewcommand{\thetable}{附-\arabic{table}}
+\renewcommand{\thefigure}{附-\arabic{figure}}
+
+\section{数据字段与派生变量说明}
+
+本文最终使用的清洗数据文件为 \path{data/processed/f1_strategy_dataset_v4_clean.csv}，基本观测单位为“车手--单圈”。正文第 2 章列出了主要变量含义，本附录进一步说明各变量在分析中的使用口径。除原始字段外，本文在 R 脚本中构造了 \texttt{race\_id}、\texttt{dry\_tyre}、\texttt{race\_adjusted\_lap\_time} 和 \texttt{pure\_pace\_sample} 等派生变量，用于跨分站比较和建模样本筛选。
+
+{\small
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{L{4.8cm} L{7.2cm} L{1.6cm}}
+  \caption{附录数据字段与分析口径}
+  \label{tab:appendix-field-definition}\\
+  \toprule
+  \textbf{变量名称} & \textbf{分析口径} & \textbf{来源} \\
+  \midrule
+  \endfirsthead
+  \multicolumn{3}{c}{表~\thetable{} 附录数据字段与分析口径（续）}\\
+  \toprule
+  \textbf{变量名称} & \textbf{分析口径} & \textbf{来源} \\
+  \midrule
+  \endhead
+  \texttt{source\_line} & 原始 CSV 文件中的记录行号，用于回溯清洗前后的对应关系。 & 清洗构造 \\
+  \texttt{year} & 比赛年份，样本覆盖 2022--2025 年。 & 原始字段 \\
+  \texttt{race} & 分站名称，仅保留正式 Grand Prix 记录，剔除测试与非正赛记录。 & 原始字段 \\
+  \texttt{driver} & 车手缩写，清洗时统一转为大写并去除首尾空格。 & 原始字段 \\
+  \texttt{lap\_number} & 当前比赛圈数，要求取值不小于 1。 & 原始字段 \\
+  \texttt{compound} & 轮胎配方，仅保留 \texttt{SOFT}、\texttt{MEDIUM}、\texttt{HARD}、\texttt{INTERMEDIATE} 和 \texttt{WET} 五类有效取值。 & 原始字段 \\
+  \texttt{stint} & 同一车手在同一分站内的连续轮胎使用阶段，要求取值不小于 1。 & 原始字段 \\
+  \texttt{tyre\_life} & 当前轮胎已使用圈数，清洗时要求为正值。 & 原始字段 \\
+  \texttt{normalized\_tyre\_life} & 标准化胎龄，取值范围为 0 到 1，用于消除不同 stint 长度造成的量纲差异。 & 原始字段 \\
+  \texttt{position} & 当前圈对应的比赛名次，取值范围限制为 1 到 20。 & 原始字段 \\
+  \texttt{lap\_time\_s} & 原始圈速，单位为秒；清洗时剔除大于 300 秒的极端记录。 & 原始字段 \\
+  \texttt{lap\_time\_delta} & 当前圈相对基准的圈速变化指标，用于描述统计和补充分析。 & 原始字段 \\
+  \texttt{cumulative\_degradation} & 当前 stint 内累计退化指标，用于描述轮胎使用过程中的速度损失。 & 原始字段 \\
+  \texttt{race\_progress} & 当前圈在整场比赛中的相对进程，取值范围为 0 到 1。 & 原始字段 \\
+  \texttt{position\_change} & 当前圈附近的名次变化，正值表示名次提升，负值表示名次下降。 & 原始字段 \\
+  \texttt{pit\_stop\_raw} & 原始数据中的进站圈标记，取值为 0 或 1。 & 原始字段 \\
+  \texttt{pit\_next\_lap\_raw} & 原始数据中的下一圈进站标记，取值为 0 或 1。 & 原始字段 \\
+  \texttt{pit\_stop\_derived} & 根据同一车手相邻圈的 \texttt{stint} 增加情况构造，表示进站后的新 stint 起点圈。 & 派生字段 \\
+  \texttt{pit\_next\_lap\_derived} & 根据下一圈 \texttt{stint} 是否增加构造，表示进站前一圈。 & 派生字段 \\
+  \texttt{race\_id} & \texttt{paste(year, race)} 形成的“年份--分站”标识，用于分站内标准化和固定效应控制。 & 分析构造 \\
+  \texttt{dry\_tyre} & 干胎标记，\texttt{SOFT}、\texttt{MEDIUM} 和 \texttt{HARD} 记为 \texttt{TRUE}。 & 分析构造 \\
+  \texttt{race\_adjusted\_lap\_time} & 按 \texttt{race\_id} 对 \texttt{lap\_time\_s} 标准化得到的相对圈速，数值越小表示相对越快。 & 分析构造 \\
+  \texttt{pure\_pace\_sample} & 以干胎记录为基础，剔除 \texttt{pit\_stop\_derived=1} 和 \texttt{pit\_next\_lap\_derived=1} 的进站相关圈。 & 分析构造 \\
+  \bottomrule
+\end{longtable}
+}
+
+\section{R 程序与输出文件}
+
+本文全部统计结果由 \path{analysis/R/} 目录下的 R 脚本生成。各脚本均设计为从项目根目录运行，运行方式为 \texttt{Rscript analysis/R/<script>.R}。清洗后的数据写入 \path{data/processed/}，统计表写入 \path{outputs/tables/}，图形写入 \path{outputs/figures/}，并同步复制到 LaTeX 模板的 \path{figures/} 目录。
+
+\begin{table}[!htbp]
+  \centering
+  \caption{R 脚本功能与主要输出}
+  \label{tab:appendix-r-scripts}
+  \vspace{0.5em}
+  \scriptsize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{L{4.8cm} L{5.7cm} L{3.3cm}}
+    \toprule
+    \textbf{脚本} & \textbf{主要功能} & \textbf{主要输出} \\
+    \midrule
+    \path{01_clean_f1_strategy_dataset.R} & 读取原始数据、统一字段名、构造进站派生标记、执行清洗规则。 & 清洗数据、剔除记录、清洗报告 \\
+    \path{02_descriptive_statistics.R} & 构造标准化圈速和纯圈速样本，生成第 3 章描述统计表和图。 & 年份分布、配方分布、变量描述统计、描述图 \\
+    \path{03_hypothesis_tests.R} & 对干胎纯圈速样本进行均值估计、方差分析、Welch 检验、Kruskal--Wallis 检验和两两比较。 & 均值置信区间、总体检验、两两比较表 \\
+    \path{04_regression_analysis.R} & 建立圈速回归模型，加入分站和车手固定效应，生成模型诊断指标和残差图。 & 回归系数、模型汇总、VIF、诊断图 \\
+    \path{05_pca_factor_analysis.R} & 将圈级数据聚合为 stint 层级，执行相关性分析、KMO/Bartlett 检验、PCA 和因子分析。 & stint 汇总、相关矩阵、PCA 载荷、因子载荷 \\
+    \path{06_clustering_analysis.R} & 基于前三个主成分得分进行 K-means 聚类，并输出聚类数选择与类别画像。 & 聚类数指标、聚类中心、类别画像、聚类图 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+表~\ref{tab:appendix-r-scripts} 中的输出文件是正文表格和图形的直接来源。为保证复现顺序，建议先运行清洗脚本，再依次运行描述统计、假设检验、回归分析、主成分与因子分析、聚类分析脚本。
+
+\section{关键 R 代码摘录}
+
+本节列出正文分析所依赖的关键代码逻辑。完整脚本保存在项目的 \path{analysis/R/} 目录中，以下代码摘录主要用于说明数据清洗、样本构造、模型设定和聚类输入的实现方式。
+
+\subsection{数据清洗与进站标记构造}
+
+\begin{lstlisting}[language=R]
+allowed_compounds <- c("SOFT", "MEDIUM", "HARD", "INTERMEDIATE", "WET")
+
+mark_exclusion(
+  !grepl("Grand Prix", df$race, fixed = TRUE) |
+    grepl("Pre-Season|Testing|Test|Track Session", df$race,
+          ignore.case = TRUE),
+  "remove_non_grand_prix_or_testing"
+)
+
+mark_exclusion(
+  is.na(df$compound) | df$compound == "" |
+    !(df$compound %in% allowed_compounds),
+  "remove_invalid_or_missing_compound"
+)
+
+invalid_ranges <- required_numeric_missing |
+  df$lap_number < 1 |
+  df$stint < 1 |
+  df$tyre_life <= 0 |
+  df$position < 1 |
+  df$position > 20 |
+  df$lap_time_s <= 0 |
+  df$race_progress < 0 |
+  df$race_progress > 1 |
+  df$normalized_tyre_life < 0 |
+  df$normalized_tyre_life > 1 |
+  !(df$pit_stop_raw %in% c(0L, 1L)) |
+  !(df$pit_next_lap_raw %in% c(0L, 1L))
+
+mark_exclusion(invalid_ranges, "remove_invalid_numeric_or_range")
+mark_exclusion(df$lap_time_s > 300, "remove_extreme_lap_time_over_300s")
+\end{lstlisting}
+
+进站派生标记根据同一车手、同一比赛中相邻圈的 \texttt{stint} 变化构造。若当前圈的 \texttt{stint} 高于上一圈，则认为当前圈是进站后新 stint 的起点；若下一圈 \texttt{stint} 高于当前圈，则认为当前圈是进站前一圈。
+
+\begin{lstlisting}[language=R]
+sort_index <- order(df$year, df$race, df$driver, df$lap_number,
+                    na.last = TRUE)
+sorted <- df[sort_index, ]
+
+same_prev_group <- c(
+  FALSE,
+  sorted$year[-1] == sorted$year[-nrow(sorted)] &
+    sorted$race[-1] == sorted$race[-nrow(sorted)] &
+    sorted$driver[-1] == sorted$driver[-nrow(sorted)]
+)
+
+same_next_group <- c(
+  sorted$year[-1] == sorted$year[-nrow(sorted)] &
+    sorted$race[-1] == sorted$race[-nrow(sorted)] &
+    sorted$driver[-1] == sorted$driver[-nrow(sorted)],
+  FALSE
+)
+
+prev_stint <- c(NA_integer_, sorted$stint[-nrow(sorted)])
+next_stint <- c(sorted$stint[-1], NA_integer_)
+
+sorted$pit_stop_derived <- as.integer(
+  same_prev_group & !is.na(sorted$stint) & !is.na(prev_stint) &
+    sorted$stint > prev_stint
+)
+
+sorted$pit_next_lap_derived <- as.integer(
+  same_next_group & !is.na(sorted$stint) & !is.na(next_stint) &
+    next_stint > sorted$stint
+)
+\end{lstlisting}
+
+\subsection{标准化圈速与主分析样本}
+
+\begin{lstlisting}[language=R]
+standardize_by_group <- function(value, group) {
+  ave(
+    value,
+    group,
+    FUN = function(x) {
+      sx <- sd(x)
+      if (is.na(sx) || sx == 0) {
+        return(rep(0, length(x)))
+      }
+      (x - mean(x)) / sx
+    }
+  )
+}
+
+df$race_id <- paste(df$year, df$race, sep = "--")
+df$race_adjusted_lap_time <- standardize_by_group(df$lap_time_s,
+                                                   df$race_id)
+df$dry_tyre <- df$compound %in% c("SOFT", "MEDIUM", "HARD")
+df$pure_pace_sample <- df$dry_tyre &
+  df$pit_stop_derived == 0 &
+  df$pit_next_lap_derived == 0
+\end{lstlisting}
+
+\subsection{假设检验与回归模型}
+
+\begin{lstlisting}[language=R]
+pure_dry <- df[df$pure_pace_sample, ]
+pure_dry$compound <- factor(pure_dry$compound,
+                            levels = c("SOFT", "MEDIUM", "HARD"))
+
+anova_model <- aov(race_adjusted_lap_time ~ compound, data = pure_dry)
+welch_result <- oneway.test(race_adjusted_lap_time ~ compound,
+                            data = pure_dry, var.equal = FALSE)
+kruskal_result <- kruskal.test(race_adjusted_lap_time ~ compound,
+                               data = pure_dry)
+tukey_result <- TukeyHSD(anova_model, "compound")$compound
+
+pure_dry$race_id <- factor(pure_dry$race_id)
+pure_dry$driver <- factor(pure_dry$driver)
+pure_dry$tyre_life_c <- pure_dry$normalized_tyre_life -
+  mean(pure_dry$normalized_tyre_life)
+
+model_1 <- lm(
+  race_adjusted_lap_time ~ compound + tyre_life_c,
+  data = pure_dry
+)
+
+model_2 <- lm(
+  race_adjusted_lap_time ~ compound + tyre_life_c +
+    race_progress + position + stint + race_id + driver,
+  data = pure_dry
+)
+
+model_3 <- lm(
+  race_adjusted_lap_time ~ compound * tyre_life_c +
+    race_progress + position + stint + race_id + driver,
+  data = pure_dry
+)
+\end{lstlisting}
+
+\subsection{stint 聚合、主成分分析与聚类}
+
+\begin{lstlisting}[language=R]
+keys <- c("year", "race", "driver", "stint", "compound")
+
+stint_laps <- aggregate(source_line ~ year + race + driver + stint +
+                          compound, data = df, FUN = length)
+names(stint_laps)[names(stint_laps) == "source_line"] <- "stint_laps"
+
+mean_values <- aggregate(
+  cbind(race_adjusted_lap_time, tyre_life, position,
+        cumulative_degradation, race_progress) ~
+    year + race + driver + stint + compound,
+  data = df,
+  FUN = mean
+)
+
+sd_values <- aggregate(
+  race_adjusted_lap_time ~ year + race + driver + stint + compound,
+  data = df,
+  FUN = safe_sd
+)
+
+position_change <- aggregate(
+  position_change ~ year + race + driver + stint + compound,
+  data = df,
+  FUN = sum
+)
+
+pca_variables <- c(
+  "stint_laps",
+  "mean_adjusted_lap_time",
+  "sd_adjusted_lap_time",
+  "mean_tyre_life",
+  "mean_position",
+  "total_position_change",
+  "mean_degradation",
+  "mean_race_progress"
+)
+
+analysis_matrix <- scale(analysis_data[, pca_variables])
+pca <- prcomp(analysis_matrix, center = FALSE, scale. = FALSE)
+pca_scores <- as.data.frame(pca$x[, 1:3, drop = FALSE])
+cluster_matrix <- scale(pca_scores)
+
+set.seed(20260505)
+final_km <- kmeans(
+  cluster_matrix,
+  centers = 4,
+  nstart = 80,
+  iter.max = 1000,
+  algorithm = "Lloyd"
+)
+\end{lstlisting}
+
+\section{补充模型诊断与聚类评价}
+
+正文第 5 章已给出回归系数、拟合优度和残差诊断图。本附录进一步汇总模型 M3 的主要诊断指标。M3 是包含轮胎配方、中心化标准化胎龄、交互项、比赛进程、当前名次、stint 序号、年份--分站固定效应和车手固定效应的扩展模型。
+
+\begin{table}[!htbp]
+  \centering
+  \caption{回归模型 M3 诊断指标}
+  \label{tab:appendix-model-diagnostics}
+  \vspace{0.5em}
+  \begin{tabular}{lr}
+    \toprule
+    \textbf{诊断指标} & \textbf{数值} \\
+    \midrule
+    RMSE & 0.669 \\
+    MAE & 0.317 \\
+    残差均值 & 0.000 \\
+    残差标准差 & 0.669 \\
+    残差 5\% 分位数 & -0.464 \\
+    残差中位数 & -0.127 \\
+    残差 95\% 分位数 & 0.724 \\
+    核心解释变量最大 VIF & 8.730 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+表~\ref{tab:appendix-model-diagnostics} 显示，模型残差均值接近 0，说明整体拟合没有明显系统性偏移；最大核心 VIF 为 8.730，主要来自轮胎配方与交互项之间的相关性，尚未超过常用的严重共线性警戒水平 10。由于圈级数据样本量较大，残差正态性检验容易对细小偏离高度敏感，因此本文主要结合残差图、误差规模和结果解释一致性判断模型表现。
+
+\begin{table}[!htbp]
+  \centering
+  \caption{主成分与因子分析适用性检验}
+  \label{tab:appendix-kmo-bartlett}
+  \vspace{0.5em}
+  \begin{tabular}{lr}
+    \toprule
+    \textbf{指标} & \textbf{数值} \\
+    \midrule
+    KMO & 0.555 \\
+    Bartlett 球形检验 $\chi^2$ & 10682.814 \\
+    Bartlett 自由度 & 28 \\
+    Bartlett $p$ 值 & $<0.001$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+表~\ref{tab:appendix-kmo-bartlett} 表明，KMO 值处于可接受但不高的水平，说明 stint 层级指标之间存在一定共同结构，但并非高度集中于少数潜在因子；Bartlett 球形检验显著，说明相关矩阵不是单位矩阵，进行探索性降维分析是合理的。因此，正文第 6 章将 PCA 作为主要降维工具，并把因子分析作为补充解释。
+
+\begin{table}[!htbp]
+  \centering
+  \caption{不同聚类数的评价指标}
+  \label{tab:appendix-k-selection}
+  \vspace{0.5em}
+  \begin{tabular}{crrr}
+    \toprule
+    \textbf{$k$} & \textbf{组内平方和} & \textbf{组间平方和占比} & \textbf{平均轮廓系数} \\
+    \midrule
+    2 & 11386.406 & 0.217 & 0.224 \\
+    3 & 8899.814 & 0.388 & 0.245 \\
+    4 & 6939.007 & 0.523 & 0.264 \\
+    5 & 6207.378 & 0.573 & 0.243 \\
+    6 & 5608.933 & 0.615 & 0.243 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+从表~\ref{tab:appendix-k-selection} 可以看出，随着聚类数增加，组内平方和持续下降，组间平方和占比持续提高；但平均轮廓系数在 $k=4$ 时达到最高值 0.264，之后并未继续改善。结合肘部法和类别解释性，本文最终选择四类方案。需要强调的是，平均轮廓系数整体不高，说明 F1 轮胎策略模式具有连续性和重叠性，聚类结果更适合作为经验画像，而不是严格边界清晰的分类规则。
+
+\section{补充输出文件索引}
+
+除正文直接展示的表格和图形外，项目还保留了若干中间结果文件，便于检查统计结果和复现论文中的数值。主要文件见表~\ref{tab:appendix-output-index}。
+
+\begin{table}[!htbp]
+  \centering
+  \caption{补充输出文件索引}
+  \label{tab:appendix-output-index}
+  \vspace{0.5em}
+  \scriptsize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{L{7.0cm} L{6.5cm}}
+    \toprule
+    \textbf{文件} & \textbf{用途} \\
+    \midrule
+    \path{data/processed/f1_strategy_dataset_v4_exclusions.csv} & 保存被剔除记录及剔除原因，用于清洗审计。 \\
+    \path{data/processed/f1_strategy_dataset_v4_cleaning_report.csv} & 汇总每一步清洗的剔除记录数和剩余记录数。 \\
+    \path{outputs/tables/ch4_pairwise_welch.csv} & 使用 Holm 校正的 Welch 两两比较结果。 \\
+    \path{outputs/tables/ch4_pairwise_wilcox.csv} & 使用 Holm 校正的 Wilcoxon 两两比较结果。 \\
+    \path{outputs/tables/ch5_core_predictor_vif.csv} & 回归核心解释变量的 VIF 诊断结果。 \\
+    \path{outputs/tables/ch6_stint_correlation_matrix.csv} & stint 层级变量相关矩阵。 \\
+    \path{outputs/tables/ch6_pca_scores.csv} & 每个 stint 的前三个主成分得分。 \\
+    \path{outputs/tables/ch6_factor_loadings.csv} & 因子分析旋转载荷和独特性。 \\
+    \path{outputs/tables/ch7_cluster_assignments.csv} & 每个 stint 的主成分得分和聚类类别。 \\
+    \path{outputs/tables/ch7_cluster_centers_pca.csv} & 四类聚类中心在标准化主成分空间中的位置。 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+上述文件共同构成本文统计分析的复现材料。若后续补充天气、安全车、车队或排位信息，可在保持现有数据清洗和输出结构不变的基础上扩展脚本变量和模型设定。

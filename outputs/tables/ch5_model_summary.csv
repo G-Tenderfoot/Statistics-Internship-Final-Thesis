@@ -1,0 +1,4 @@
+"model","n","adj_r_squared","residual_se","df_residual","controls","fixed_effects","interaction"
+"M1",84697,0.0249354805272832,0.700911387481605,84693,"No","No","No"
+"M2",84697,0.109122313331877,0.669970190626715,84573,"Yes","Race and driver","No"
+"M3",84697,0.110998130377391,0.669264479975748,84571,"Yes","Race and driver","Yes"

@@ -1,0 +1,27 @@
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+*.thm
+*.xdv
+
+# R / Python local artifacts
+.Rhistory
+.RData
+.Rproj.user/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Local temporary files
+~$*
+*.tmp
+*.bak
+Thumbs.db
+.DS_Store
