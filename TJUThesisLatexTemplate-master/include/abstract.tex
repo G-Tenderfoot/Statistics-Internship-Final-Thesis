@@ -1,21 +1,17 @@
 % !Mode:: "TeX:UTF-8"
 
 \cabstract{
-中文摘要一般为300~400字，简要介绍毕业设计（论文）的研究目的、方法、结果和结论，语言力求精炼。英文摘要应与中文摘要相对应。中英文摘要均要有关键词，一般为3\~8个，中英文摘要要相互对应。
+本文以 2022--2025 年一级方程式赛车圈级轮胎策略数据为研究对象，围绕轮胎配方、胎龄、比赛进程、赛道位置与比赛表现之间的统计关联展开分析。研究首先对原始数据进行清洗，剔除非大奖赛记录、无效轮胎配方和极端圈速，得到 96,227 条有效圈级记录；随后以三类干胎为主样本，构造分站内标准化圈速和剔除进站前后圈的纯圈速样本。方法上，本文综合使用描述统计、方差分析、Welch 检验、Kruskal--Wallis 检验、多元线性回归、主成分分析和 K-means 聚类，对圈级速度差异和 stint 层级策略模式进行刻画。结果表明，不同干胎配方在标准化圈速上存在显著差异，但效应量较小，且硬胎样本更快的现象不能简单解释为轮胎物理性能优势，而与比赛阶段、长 stint 使用场景和选择性策略安排有关。回归结果显示，在控制比赛进程、当前名次、stint 序号、分站固定效应和车手固定效应后，轮胎配方与胎龄仍与圈速表现显著相关，且不同配方的胎龄--圈速关系存在交互差异。进一步的主成分和聚类分析将 stint 策略概括为长度与使用强度、位置与名次收益、圈速稳定性三个维度，并识别出长距离稳定收益型、长距离硬胎受损型、短 stint 慢速过渡型和后段波动型四类策略画像。研究说明，F1 轮胎策略效果取决于配方、胎龄、比赛位置和使用场景的组合关系，应在统一统计框架下综合评价。
 
-中文摘要。“摘要”两字之间空一个全角空格或两个半角空格，字体为宋体二号字加粗，居中显示，摘要内容采用正文样式。中文关键词与摘要内容间隔一行，无缩进左对齐书写。“关键词：”采用宋体四号字加粗，关键词内容采用正文样式，且换行不缩进。关键词之间用逗号分隔。
-
-英文摘要。此部分皆为Times New Roman字体。“ABSTRACT”为二号字加粗，居中显示。英文摘要内容采用正文样式。英文关键词与英文摘要内容间隔一行，无缩进左对齐书写。“KEY WORDS:”为四号字加粗，英文关键词采用正文样式，且换行不缩进，关键词之间用逗号分隔，词义和中文关键词相同。“ABSTRACT”和“KEY WORDS”一律用大写字母，每个关键词的首字母要大写。
+项目仓库地址：\href{https://github.com/G-Tenderfoot/Statistics-Internship-Final-Thesis}{\texttt{https://github.com/G-Tenderfoot/}\\\texttt{Statistics-Internship-Final-Thesis}}
 }
-\ckeywords{关键词1，关键词2，关键词3，关键词4，关键词5，关键词6，\quad
-关键词7 
-}
+\ckeywords{一级方程式，轮胎策略，圈速分析，回归分析，主成分分析，聚类分析}
 
 \eabstract{
-Chinese Abstract. "Abstract" is written in bold with size 2, and centered in boldface, using Song typeface. The abstract content is in regular text style. There should be a space between "Abstract" and the content. Chinese keywords are separated from the abstract content by one line, left-aligned with no indentation. "Keywords:" is in bold with size 4, and the keywords are in regular text style, separated by commas without indentation.
+This thesis studies lap-level Formula 1 tire strategy data from 2022 to 2025 and examines the statistical relationships among tire compound, tire age, race progress, track position, and race performance. After removing non-Grand Prix records, invalid compounds, and extreme lap times, the cleaned dataset contains 96,227 valid lap records. The main analysis focuses on the three dry-weather compounds and constructs race-standardized lap times as well as a pure-pace sample that excludes laps immediately before and after pit stops. The study combines descriptive statistics, analysis of variance, Welch tests, Kruskal--Wallis tests, multiple linear regression, principal component analysis, and K-means clustering to explain lap-level pace differences and stint-level strategy patterns. The results show statistically significant differences in standardized lap time across dry compounds, but the effect size is limited. The lower average standardized lap time observed for hard tires should not be interpreted as a direct physical performance advantage; it is closely related to race phase, long-stint usage, and selective strategy decisions. Regression results indicate that tire compound and tire age remain significantly associated with lap-time performance after controlling for race progress, current position, stint number, race fixed effects, and driver fixed effects. The interaction terms further show that the tire-age relationship differs across compounds. At the stint level, principal component and clustering analyses summarize strategy characteristics into stint length and usage intensity, position and place gain, and pace stability, and identify four strategy profiles: stable long-distance gains, damaged long hard-tire stints, short slow transition stints, and volatile late-race stints. Overall, the findings suggest that the effect of tire strategy depends on the joint context of compound, tire age, track position, and usage scenario, and should be evaluated within an integrated statistical framework.
 
-English Abstract. This section is all in Times New Roman font. "ABSTRACT" is written in bold with size 2, centered in boldface. The abstract content is in regular text style. English keywords are separated from the abstract content by one line, left-aligned with no indentation. "KEY WORDS:" is in bold with size 4, and the keywords are in regular text style, separated by commas without indentation, and the meanings should correspond to the Chinese keywords. "ABSTRACT" and "KEY WORDS" are all capitalized. The first letter of each keyword should be capitalized.
+Repository: \href{https://github.com/G-Tenderfoot/Statistics-Internship-Final-Thesis}{\texttt{https://github.com/G-Tenderfoot/}\\\texttt{Statistics-Internship-Final-Thesis}}
 }
-\ekeywords{Heat transfer, Mechanics, Combustion, Engine, Analysis}
+\ekeywords{Formula 1, Tire Strategy, Lap Time Analysis, Regression Analysis, Principal Component Analysis, Cluster Analysis}
 
 \makeabstract

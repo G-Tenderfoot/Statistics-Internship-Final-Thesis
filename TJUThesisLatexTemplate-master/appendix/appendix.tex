@@ -16,7 +16,7 @@
 
 \section{数据字段与派生变量说明}
 
-本文最终使用的清洗数据文件为 \path{data/processed/f1_strategy_dataset_v4_clean.csv}，基本观测单位为“车手--单圈”。正文第 2 章列出了主要变量含义，本附录进一步说明各变量在分析中的使用口径。除原始字段外，本文在 R 脚本中构造了 \texttt{race\_id}、\texttt{dry\_tyre}、\texttt{race\_adjusted\_lap\_time} 和 \texttt{pure\_pace\_sample} 等派生变量，用于跨分站比较和建模样本筛选。
+本文最终使用的清洗数据文件为 \path{data/processed/f1_strategy_dataset_v4_clean.csv}，基本观测单位为“车手--单圈”。正文第 2 章列出了主要变量含义，本附录进一步说明各变量在分析中的使用口径。表中的“原始字段”指 Kaggle 原始 CSV 中已经包含的字段，“分析构造”或“派生字段”指本文 R 脚本在复核、清洗和建模过程中进一步生成的变量。除原始字段外，本文在 R 脚本中构造了 \texttt{race\_id}、\texttt{dry\_tyre}、\texttt{race\_adjusted\_lap\_time} 和 \texttt{pure\_pace\_sample} 等派生变量，用于跨分站比较和建模样本筛选。
 
 {\small
 \setlength{\tabcolsep}{3pt}
